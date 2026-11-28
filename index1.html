@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Приглашение в кино">
+  <title>Приглашение в кино</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --night: #15111f;
+      --cream: #f6ecd9;
+      --ink: #2b1d1a;
+      --crimson: #b3123a;
+      --gold: #d9a441;
+      --muted: #7a6558;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      font-family: "Manrope", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 50% 0%, #3a2444 0%, transparent 60%),
+        var(--night);
+      color: var(--cream);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .ticket {
+      position: relative;
+      width: min(420px, 100%);
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 18px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+      animation: rise 0.8s cubic-bezier(.2,.7,.2,1) both;
+    }
+
+    /* side notches make it read as a ticket */
+    .ticket::before,
+    .ticket::after {
+      content: "";
+      position: absolute;
+      top: 62%;
+      width: 28px;
+      height: 28px;
+      background: var(--night);
+      border-radius: 50%;
+      transform: translateY(-50%);
+    }
+    .ticket::before { left: -14px; }
+    .ticket::after  { right: -14px; }
+
+    .stub-top {
+      padding: 32px 24px 26px;
+      text-align: center;
+    }
+
+    .studio {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin-top: 12px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(34px, 10vw, 52px);
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--crimson);
+      overflow-wrap: break-word;
+    }
+
+    .lead {
+      margin-top: 14px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .perforation {
+      margin: 0 20px;
+      border-top: 2px dashed #cdbca0;
+    }
+
+    .details {
+      padding: 24px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 14px;
+    }
+
+    .details dt {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .details dd {
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+
+    .details .wide { grid-column: 1 / -1; }
+
+    .details .place {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: clamp(18px, 5vw, 20px);
+      color: var(--crimson);
+    }
+
+    .actions {
+      padding: 6px 24px 30px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      align-items: center;
+      min-height: 112px;
+    }
+
+    .btn {
+      font: inherit;
+      font-weight: 700;
+      font-size: 17px;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 30px;
+      min-height: 48px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.15s ease, background 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+    #yes {
+      background: var(--crimson);
+      color: var(--cream);
+      box-shadow: 0 10px 22px rgba(179, 18, 58, 0.35);
+    }
+    #yes:hover { transform: scale(1.06); }
+
+    #no {
+      background: #e4d6bd;
+      color: var(--ink);
+    }
+
+    #no.runaway {
+      position: fixed;
+      z-index: 10;
+      transition: left 0.25s ease, top 0.25s ease;
+    }
+
+    .result {
+      display: none;
+      padding: 0 24px 36px;
+      text-align: center;
+    }
+    .result.show { display: block; animation: rise 0.6s ease both; }
+    .result p {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(20px, 6vw, 24px);
+      font-weight: 600;
+      color: var(--crimson);
+      line-height: 1.3;
+    }
+    .result small {
+      display: block;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+
+    /* Phones */
+    @media (max-width: 380px) {
+      .stub-top { padding: 26px 18px 22px; }
+      .details { padding: 20px 18px; gap: 16px 10px; }
+      .details dd { font-size: 15px; }
+      .actions { padding: 6px 18px 26px; gap: 10px; }
+      .btn { padding: 13px 22px; font-size: 16px; }
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="ticket">
+    <header class="stub-top">
+      <p class="studio">Билет на один вечер</p>
+      <h1>Пойдём в кино?</h1>
+      <p class="lead">Хочу провести с тобой утро за фильмом и попкорном. Ты со мной?</p>
+    </header>
+
+    <div class="perforation"></div>
+
+    <dl class="details">
+      <div>
+        <dt>Дата</dt>
+        <dd>30 ноября</dd>
+      </div>
+      <div>
+        <dt>Время</dt>
+        <dd>08:00</dd>
+      </div>
+      <div class="wide">
+        <dt>Место</dt>
+        <dd class="place">Универмаг «Касри Чавонон»</dd>
+      </div>
+      <div class="wide">
+        <dt>Фильм</dt>
+        <dd>Сюрприз, но обещаю, что он тебе понравится</dd>
+      </div>
+    </dl>
+
+    <div class="perforation"></div>
+
+    <div class="actions" id="actions">
+      <button class="btn" id="yes" type="button">Да, конечно</button>
+      <button class="btn" id="no" type="button">Нет</button>
+    </div>
+
+    <div class="result" id="result">
+      <p>Ура! Значит, увидимся 30 ноября в 08:00 🎬</p>
+      <small>Не опаздывай, а то пропустим начало фильма.</small>
+    </div>
+  </main>
+
+  <script>
+    const yes = document.getElementById('yes');
+    const no = document.getElementById('no');
+    const actions = document.getElementById('actions');
+    const result = document.getElementById('result');
+
+    // Moves the "No" button to a random spot inside the visible screen
+    function runAway() {
+      const pad = 12;
+      const w = no.offsetWidth;
+      const h = no.offsetHeight;
+      const maxX = window.innerWidth - w - pad;
+      const maxY = window.innerHeight - h - pad;
+      const x = pad + Math.random() * Math.max(0, maxX - pad);
+      const y = pad + Math.random() * Math.max(0, maxY - pad);
+
+      no.classList.add('runaway');
+      no.style.left = x + 'px';
+      no.style.top = y + 'px';
+    }
+
+    // Runs away on hover, touch, click, or keyboard focus
+    no.addEventListener('mouseenter', runAway);
+    no.addEventListener('pointerdown', (e) => { e.preventDefault(); runAway(); });
+    no.addEventListener('click', (e) => { e.preventDefault(); runAway(); });
+    no.addEventListener('focus', runAway);
+    no.addEventListener('touchstart', (e) => { e.preventDefault(); runAway(); }, { passive: false });
+
+    yes.addEventListener('click', () => {
+      actions.style.display = 'none';
+      result.classList.add('show');
+    });
+
+    // Keep the "No" button on screen when the window or phone rotates
+    window.addEventListener('resize', () => {
+      if (no.classList.contains('runaway')) runAway();
+    });
+  </script>
+
+</body>
+</html>
